@@ -22,7 +22,7 @@ export class UsersService {
     return this.repo.findOne({ where: { id }, relations: ['roles'] });
   }
 
-  async createUser(params: { email: string; name: string; password: string }) {
+  async createUser(params: { email: string; name: string; password: string; companyId?: string }) {
     const existing = await this.findByEmail(params.email);
     if (existing) throw new Error('Email already in use');
 
@@ -30,6 +30,7 @@ export class UsersService {
       email: params.email,
       name: params.name,
       passwordHash: '',
+      companyId: params.companyId ?? null,
     });
     await user.setPassword(params.password);
     return this.repo.save(user);
