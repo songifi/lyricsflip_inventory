@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -12,7 +11,6 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RtAuthGuard } from './guards/rt-auth.guard';
 
 @Controller('auth')
@@ -22,7 +20,7 @@ export class AuthController {
   @Post('register')
   @Throttle({ default: { limit: 3, ttl: 60 } })
   async register(@Body() dto: RegisterDto) {
-    return this.auth.register(dto.email, dto.name, dto.password);
+    return this.auth.register(dto.email, dto.name, dto.password, dto.companyId);
   }
 
   @Post('login')
@@ -35,12 +33,8 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RtAuthGuard)
-  async refresh(
-    @Body() dto: RefreshTokenDto,
-    @Body('refreshToken') rt: string /* req.user from strategy */,
-  ) {
-    const payload: any = (global as any).reqUser;
-    return this.auth.refresh(this.extractSub(rt), rt);
+  async refresh(@Body() dto: RefreshTokenDto) {
+    return this.auth.refresh(this.extractSub(dto.refreshToken), dto.refreshToken);
   }
 
   // Helper to get userId (sub) from refresh token after guard verification; minimal duplication.
@@ -51,17 +45,4 @@ export class AuthController {
     );
     return payload.sub;
   }
-
-  // @Post('logout')
-  // @UseGuards(JwtAuthGuard)
-  // async logout(/* @Req() req */) {
-  //   return {
-  //     message: 'Use /me/logout in a real route that has access to req.user.sub',
-  //   };
-  // }
-  // @Get('me')
-  // @UseGuards(JwtAuthGuard)
-  // whoami(/* @Req() req */) {
-  //   return { message: 'You are authenticated. Access token is valid.' };
-  // }
 }

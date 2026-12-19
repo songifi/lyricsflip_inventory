@@ -27,6 +27,9 @@ export class User {
   @Column({ type: 'text', nullable: true })
   refreshTokenHash: string | null;
 
+  @Column({ type: 'uuid', nullable: true })
+  companyId?: string | null;
+
   @ManyToMany(() => Role, { cascade: ['insert'] })
   @JoinTable({
     name: 'user_roles',

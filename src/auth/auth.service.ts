@@ -24,19 +24,20 @@ export class AuthService {
     return { accessToken: access, refreshToken: refresh };
   }
 
-  async register(email: string, name: string, password: string) {
-    const user = await this.users.createUser({ email, name, password });
+  async register(email: string, name: string, password: string, companyId?: string) {
+    const user = await this.users.createUser({ email, name, password, companyId });
     const roles = (user.roles ?? []).map((r) => r.name);
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
       name: user.name,
+      companyId: user.companyId ?? null,
       roles,
     };
     const tokens = await this.signTokens(payload);
     await this.users.updateRefreshToken(user.id, tokens.refreshToken);
     return {
-      user: { id: user.id, email: user.email, name: user.name },
+      user: { id: user.id, email: user.email, name: user.name, companyId: user.companyId ?? null },
       ...tokens,
     };
   }
@@ -52,12 +53,13 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       name: user.name,
+      companyId: user.companyId ?? null,
       roles,
     };
     const tokens = await this.signTokens(payload);
     await this.users.updateRefreshToken(user.id, tokens.refreshToken);
     return {
-      user: { id: user.id, email: user.email, name: user.name },
+      user: { id: user.id, email: user.email, name: user.name, companyId: user.companyId ?? null },
       ...tokens,
     };
   }
@@ -74,6 +76,7 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       name: user.name,
+      companyId: user.companyId ?? null,
       roles,
     };
     const tokens = await this.signTokens(payload);
